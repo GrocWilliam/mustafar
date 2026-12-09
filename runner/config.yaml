@@ -1,6 +1,7 @@
 # act_runner settings; unset keys keep act_runner's defaults.
 runner:
-  capacity: 8 # each commit runs 7 jobs (test, then 6 acceptance shards): below 6 × MAX_AGENTS, parallel stories queue for CI
+  capacity: 3 # CI jobs at once: each one builds and runs a test suite, and the agents run theirs too on the same CPUs. Extra jobs wait their turn.
+  shutdown_timeout: 20m # a restart lets running jobs finish instead of failing their story's CI
   labels:
     - "ubuntu-latest:docker://forge-ci" # built locally (ci/Dockerfile): the same toolchain as the agents
 container:
