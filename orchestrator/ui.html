@@ -204,9 +204,12 @@ function specCard(p, s) {
     ${stories}</section>`;
 }
 
+// A closed spec still holding an open story (one added after it landed) is not finished: that story must show.
+const finished = (s) => s.phase === "done" && s.stories.every((st) => st.state === "closed");
+
 function projectSection(p) {
-  const active = p.specs.filter((s) => s.phase !== "done").reverse();
-  const done = p.specs.filter((s) => s.phase === "done").reverse();
+  const active = p.specs.filter((s) => !finished(s)).reverse();
+  const done = p.specs.filter(finished).reverse();
   const doneKey = `done:${p.name}`, newKey = `new:${p.name}`;
   return `<section class="project"><h2>${esc(p.name)}
       <small><a href="${esc(here(p.url))}" target="_blank" rel="noopener">Gitea</a> · <a href="${esc(here(p.staging))}" target="_blank" rel="noopener">staging</a></small></h2>
@@ -302,7 +305,7 @@ function tabs(current) {
   return state.projects.map((p) => {
     const live = state.running.filter((k) => k.startsWith(p.name + "#")).length;
     const blocked = p.specs.reduce((n, s) => n + (s.blocked ? 1 : 0) + s.stories.filter((st) => st.blocked).length, 0);
-    const active = p.specs.filter((s) => s.phase !== "done").length;
+    const active = p.specs.filter((s) => !finished(s)).length;
     return tab("p=" + encodeURIComponent(p.name), `${esc(p.name.split("/").pop())}
       ${active ? `<span class="badge" title="specs in progress">${active}</span>` : ""}
       ${live ? `<span class="badge live" title="agents running">🤖 ${live}</span>` : ""}
